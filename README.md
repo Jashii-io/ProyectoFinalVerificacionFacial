@@ -1,107 +1,175 @@
 
-# Sistema de Verificación Facial Android
+# Proyecto Final - Sistema de Verificación Facial
 
-## 1. Descripción del proyecto
+## Descripción del proyecto
 
-Este proyecto consiste en el desarrollo de una aplicación móvil Android para realizar procesos de registro y verificación de identidad mediante reconocimiento facial.
+Aplicación móvil Android desarrollada en Kotlin que implementa un sistema de registro, autenticación y verificación de identidad mediante reconocimiento facial.
 
-La aplicación utiliza técnicas de visión artificial y aprendizaje profundo para obtener características faciales, generar representaciones numéricas (embeddings) y compararlas con los datos registrados previamente.
+El sistema utiliza modelos de aprendizaje profundo para obtener características faciales y comparar los rostros capturados con los embeddings almacenados durante el registro del usuario.
 
-El sistema está desarrollado en Kotlin y utiliza el modelo MobileFaceNet para la extracción de características faciales.
+## Objetivo
 
-## 2. Objetivo
+Desarrollar una aplicación móvil que permita realizar la verificación de identidad mediante reconocimiento facial, integrando mecanismos de autenticación, almacenamiento seguro de información biométrica y pruebas de funcionamiento.
 
-Desarrollar una aplicación Android que permita registrar un usuario y verificar su identidad mediante reconocimiento facial, incorporando mecanismos de protección de datos biométricos y validaciones adicionales durante el proceso de autenticación.
-
-## 3. Funcionalidades principales
+## Funcionalidades principales
 
 - Registro de usuario mediante nombre y contraseña.
-- Inicio de sesión mediante credenciales.
-- Verificación facial utilizando la cámara frontal.
-- Registro facial mediante tres posiciones: frontal, izquierda y derecha.
+- Registro facial mediante tres posiciones del rostro: frontal, izquierda y derecha.
 - Extracción de características faciales mediante MobileFaceNet.
 - Comparación de embeddings utilizando similitud coseno.
-- Validación de movimientos de los ojos mediante un desafío de parpadeo.
+- Verificación de identidad mediante un umbral de similitud.
+- Autenticación mediante contraseña y reconocimiento facial.
 - Almacenamiento cifrado de información biométrica.
-- Solicitud de consentimiento para el tratamiento de datos biométricos.
-- Revocación del consentimiento.
-- Cierre de sesión.
+- Protección de contraseñas mediante hash SHA-256 y salt aleatorio.
 - Bloqueo temporal después de tres intentos fallidos de contraseña.
+- Verificación básica de actividad mediante un desafío aleatorio de parpadeo.
+- Cierre de sesión.
+- Gestión del consentimiento para el uso de información biométrica.
 
-## 4. Tecnologías utilizadas
+## Tecnologías utilizadas
 
 | Tecnología | Uso |
 |---|---|
 | Kotlin | Lenguaje principal |
 | Android Studio | Entorno de desarrollo |
+| XML | Diseño de interfaces |
 | CameraX | Acceso a la cámara |
-| MediaPipe | Detección y análisis facial |
-| TensorFlow Lite | Ejecución del modelo de reconocimiento |
+| MediaPipe Face Landmarker | Detección de rostros |
+| TensorFlow Lite | Ejecución del modelo de reconocimiento facial |
 | MobileFaceNet | Extracción de características faciales |
-| Android Keystore | Protección de claves criptográficas |
+| Android Keystore | Gestión de claves criptográficas |
 | AES/GCM | Cifrado de información biométrica |
+| SHA-256 | Hash de contraseñas |
 | JUnit | Pruebas unitarias |
+| Git y GitHub | Control de versiones |
 
-## 5. Funcionamiento general
+## Funcionamiento del sistema
 
-El funcionamiento de la aplicación se divide en las siguientes etapas:
+### 1. Registro del usuario
 
-1. **Registro del usuario:** se almacenan las credenciales del usuario.
-2. **Registro facial:** se captura el rostro en tres posiciones diferentes.
-3. **Procesamiento facial:** se detecta y procesa el rostro para obtener su embedding.
-4. **Almacenamiento:** los embeddings se guardan utilizando cifrado AES/GCM.
-5. **Verificación:** se capturan nuevamente las tres posiciones y se comparan con los embeddings registrados.
-6. **Validación:** se calcula la similitud coseno y se verifica que los resultados superen el umbral establecido.
-7. **Autenticación:** si las validaciones se cumplen, se permite el acceso.
+El usuario ingresa un nombre y una contraseña. Posteriormente, la aplicación solicita capturar el rostro en tres posiciones:
 
-## 6. Modelo de reconocimiento facial
+- Frontal.
+- Giro hacia la izquierda.
+- Giro hacia la derecha.
 
-El proyecto utiliza MobileFaceNet, una arquitectura de red neuronal diseñada para realizar reconocimiento facial de manera eficiente en dispositivos móviles.
+### 2. Procesamiento facial
 
-El modelo genera representaciones numéricas del rostro que permiten realizar comparaciones mediante similitud coseno.
+La aplicación utiliza MediaPipe Face Landmarker para detectar el rostro y MobileFaceNet para generar los embeddings faciales.
 
-El umbral de similitud utilizado actualmente en la aplicación es de 0.65. Este valor es experimental y requiere calibración mediante pruebas adicionales.
+Los embeddings representan características numéricas del rostro y permiten realizar comparaciones entre diferentes capturas.
 
-## 7. Seguridad y protección de datos
+### 3. Almacenamiento seguro
 
-La aplicación incorpora diferentes mecanismos de protección:
+Los embeddings se almacenan cifrados utilizando AES/GCM y una clave gestionada mediante Android Keystore.
 
-- Cifrado AES/GCM para los datos biométricos.
-- Uso de Android Keystore para gestionar la clave criptográfica.
-- Hash SHA-256 con sal aleatoria para las contraseñas.
-- Solicitud de consentimiento para el tratamiento de información biométrica.
-- Opción para revocar el consentimiento.
-- Eliminación de la información facial registrada al crear una nueva cuenta.
+La contraseña se procesa utilizando SHA-256 junto con un salt aleatorio.
 
-## 8. Requisitos
+### 4. Verificación de identidad
 
-Para abrir y ejecutar el proyecto se necesita:
+Durante el inicio de sesión, la aplicación compara los embeddings obtenidos con los almacenados durante el registro.
+
+Se utiliza la similitud coseno para determinar el grado de semejanza entre los vectores.
+
+La verificación requiere que las tres comparaciones faciales alcancen el umbral establecido en el proyecto.
+
+### 5. Prueba básica de actividad
+
+La aplicación utiliza un desafío aleatorio de parpadeo como mecanismo básico de comprobación de actividad facial.
+
+Este mecanismo es experimental y no constituye una protección completa contra ataques de suplantación.
+
+## Modelo de reconocimiento facial
+
+Se utiliza MobileFaceNet, una arquitectura de red neuronal diseñada para realizar reconocimiento facial en dispositivos móviles.
+
+**Referencia:**
+
+Chen, S., Liu, Y., Gao, X., & Han, Z. (2018). MobileFaceNets: Efficient CNNs for accurate real-time face verification on mobile devices. arXiv. https://arxiv.org/abs/1804.07573
+
+También se toma como referencia el trabajo de ArcFace para el contexto teórico de reconocimiento facial:
+
+Deng, J., Guo, J., Xue, N., & Zafeiriou, A. (2019). ArcFace: Additive angular margin loss for deep face recognition. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 4690–4699. https://doi.org/10.1109/CVPR.2019.00482
+
+## Seguridad y privacidad
+
+El proyecto incorpora mecanismos de protección para la información del usuario:
+
+- Cifrado AES/GCM para los embeddings faciales.
+- Gestión de claves mediante Android Keystore.
+- Hash SHA-256 y salt aleatorio para las contraseñas.
+- Control de intentos fallidos de autenticación.
+- Gestión del consentimiento para el tratamiento de información biométrica.
+- Eliminación de la sesión al cerrar sesión.
+
+Estas medidas corresponden a una implementación académica y no representan una certificación de seguridad para uso comercial o producción.
+
+## Pruebas unitarias
+
+Se implementaron pruebas unitarias utilizando JUnit para verificar el funcionamiento de tres clases principales del dominio.
+
+### 1. FaceVectorUtils
+
+Se realizaron tres pruebas:
+
+- Verificación de la normalización de vectores.
+- Cálculo de similitud coseno entre vectores.
+- Validación de vectores con magnitud cero.
+
+### 2. FaceVerification
+
+Se realizaron tres pruebas:
+
+- Verificación cuando las tres similitudes superan el umbral.
+- Rechazo cuando una similitud no alcanza el umbral.
+- Validación de la cantidad de similitudes recibidas.
+
+### 3. FaceEmbeddingParser
+
+Se realizaron tres pruebas:
+
+- Serialización y recuperación de los tres embeddings.
+- Validación de la cantidad de embeddings al serializar.
+- Validación de datos incorrectos al interpretar los embeddings.
+
+**Resultado:** 9 pruebas unitarias ejecutadas exitosamente, distribuidas en tres clases, con tres pruebas por cada clase.
+
+### Ubicación de las pruebas
+
+Las pruebas se encuentran en:
+
+`app/src/test/java/com/example/proyectofinal10/`
+
+Archivos:
+
+- `FaceVectorUtilsTest.kt`
+- `FaceVerificationTest.kt`
+- `FaceEmbeddingParserTest.kt`
+
+
+## Requisitos para ejecutar el proyecto
 
 - Android Studio.
-- JDK compatible con la configuración de Gradle del proyecto.
-- Android SDK correspondiente a la configuración del proyecto.
-- Un dispositivo Android o emulador compatible.
+- SDK de Android compatible con la configuración del proyecto.
+- Dispositivo Android o emulador con cámara.
 - Permisos de acceso a la cámara.
+- Archivos del modelo necesarios para el reconocimiento facial.
 
-## 9. Instalación y ejecución
+## Instalación
 
 1. Clonar el repositorio:
 
-   ```bash
-   git clone https://github.com/Jashii-io/ProyectoFinalVerificacionFacial.git
-   ```
+   `git clone https://github.com/Jashii-io/ProyectoFinalVerificacionFacial.git`
 
 2. Abrir el proyecto desde Android Studio.
 
-3. Esperar a que finalice la sincronización de Gradle.
+3. Esperar a que Gradle sincronice las dependencias.
 
 4. Conectar un dispositivo Android o iniciar un emulador compatible.
 
 5. Ejecutar la aplicación desde Android Studio.
 
-## 10. Estructura del proyecto
-
-La estructura principal del proyecto es:
+## Estructura general del proyecto
 
 ```text
 ProyectoFinalVerificacionFacial/
@@ -111,32 +179,39 @@ ProyectoFinalVerificacionFacial/
 │       ├── main/
 │       │   ├── java/
 │       │   │   └── com/example/proyectofinal10/
+│       │   │       ├── MainActivity.kt
+│       │   │       ├── FaceVectorUtils.kt
+│       │   │       ├── FaceVerification.kt
+│       │   │       ├── FaceEmbeddingParser.kt
+│       │   │       └── ...
+│       │   │
 │       │   ├── assets/
+│       │   │   ├── mobilefaceNet.tflite
+│       │   │   └── face_landmarker.task
+│       │   │
 │       │   └── res/
 │       │
 │       └── test/
 │           └── java/
+│               └── com/example/proyectofinal10/
+│                   ├── FaceVectorUtilsTest.kt
+│                   ├── FaceVerificationTest.kt
+│                   └── FaceEmbeddingParserTest.kt
 │
-├── gradle/
-├── build.gradle.kts
-├── settings.gradle.kts
-└── README.md
+├── README.md
+└── ...
 ```
 
-## 11. Pruebas unitarias
+## Limitaciones
 
-Se implementarán pruebas unitarias utilizando JUnit para verificar el funcionamiento de las clases principales de la lógica de reconocimiento facial.
+- El umbral de similitud utilizado es provisional y requiere calibración con un conjunto de datos más amplio.
+- Las pruebas realizadas corresponden a una implementación académica y no garantizan seguridad biométrica de nivel comercial.
+- El desafío de parpadeo es una comprobación básica y no representa un sistema robusto de detección de suplantación.
 
-Las pruebas contemplarán:
+## Autor
 
-- Normalización de vectores y cálculo de similitud coseno.
-- Validación de los resultados de verificación facial.
-- Conversión y procesamiento de embeddings almacenados.
+Henrique Antonio Vasquez Valencia
 
-Los resultados de las pruebas se documentarán una vez implementadas y ejecutadas.
+## Repositorio
 
-## 12. Referencias bibliográficas
-
-Chen, S., Liu, Y., Gao, X., & Han, Z. (2018). *MobileFaceNets: Efficient CNNs for accurate real-time face verification on mobile devices*. arXiv. https://arxiv.org/abs/1804.07573
-
-Deng, J., Guo, J., Xue, N., & Zafeiriou, S. (2019). ArcFace: Additive angular margin loss for deep face recognition. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition*, 4690–4699. https://doi.org/10.1109/CVPR.2019.00482
+https://github.com/Jashii-io/ProyectoFinalVerificacionFacial
